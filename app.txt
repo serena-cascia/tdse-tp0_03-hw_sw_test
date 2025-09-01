@@ -1,0 +1,46 @@
+La app.c contiene dos funciones utilizadas en el main.c: 
+ app_init() cuya función es inicializar las tareas con la función task_x_init().
+ app_update() que se ejecuta cada vez que haya un tick disponible, actualizando cada tarea mediante task_x_update() y guardando el tiempo que tardan todas las tareas en realizar un ciclo en la variable g_app_runtime_us, que está definida en microsegundos. Con esta ejecución también actualiza el valor de WCET(Worst-Case Execution Time) de cada tarea, cambiandolo de ser necesario.
+
+También ejecuta la función HAL_SYSTICK_Callback() que con cada interrupción de SysTick incrementa g_app_tick_cnt y g_task_c_tick_cnt, un contador específico de la tarea C.
+
+En nuestro caso observamos que: 
+La variable g_app_runtime_us se inicializa en 0 ms y finaliza en 191 us.
+El campo WCET inicializa en 0 ms para cada tarea y luego cambia para la tarea A a 188 ms, para la B a 1 us y para la C a 2 us.  
+
+En este caso, el uso de LOGGER_INFO() si afecta el valor de g_app_runtime_us y WCET, ya que es utilizada dentro de cada tarea,  añadiendo una ligera sobrecarga de procesamiento y de disco al escribir mensajes.
+
+Otros tipos de datos y símbolos que encontramos:
+1. Definición de estructuras
+task_cfg_t: describe cómo inicializar y actualizar una tarea.
+
+
+task_dta_t: guarda datos de cada tarea, en este caso el WCET medido en microsegundos.
+typedef struct {
+    void (*task_init)(void *);
+    void (*task_update)(void *);
+    void *parameters;
+} task_cfg_t;
+
+typedef struct {
+    uint32_t WCET;
+} task_dta_t;
+2. Lista de tareas
+Se crea un array con las funciones de inicialización y actualización de 3 tareas (task_a, task_b, task_c):
+const task_cfg_t task_cfg_list[] = {
+    {task_a_init, task_a_update, NULL},
+    {task_b_init, task_b_update, NULL},
+    {task_c_init, task_c_update, NULL}
+};.
+
+3. Variables globales
+g_app_cnt: cuántas veces se ejecutó el ciclo de tareas.
+
+
+g_app_runtime_us: cuánto tardaron todas las tareas juntas en un ciclo.
+
+
+g_app_tick_cnt: contador de ticks de Systick (usado como “reloj del sistema”).
+
+
+task_dta_list[]: array que guarda el WCET de cada tarea.

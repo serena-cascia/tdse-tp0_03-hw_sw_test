@@ -1,0 +1,3 @@
+El main.c organiza el inicio del programa, para esto primero ejecuta dentro del main() la funcion HAL_Init() que : Configura lo básico de la placa como los pines (botón/LED), el puerto serie (USART2) y el temporizador interno SysTick, configurandolo en 1 ms.
+Luego ejecuta la función SystemClock_Config() que configura la frecuencia del reloj del sistema que pasa de 8Mhz a 64Mhz.  Finalmente, se llama a la función app_init(), que inicializa la aplicación con la nueva frecuencia ya configurada, para luego ejecutar la función app_update().
+

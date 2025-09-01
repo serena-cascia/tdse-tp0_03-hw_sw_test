@@ -1,0 +1,13 @@
+Este código implementa la secuencia de arranque del microprocesador, para lo cual define variables globales con .global como g_pfnVectors, que es un vector de interrupciones que contiene punteros a funciones, entre ellas la primera apunta al _estack (dirección inicial del stack) y la segunda a la función  reset_handler. Esta última función está definida posteriormente y realiza las siguientes instrucciones: 
+Con SystemInit inicializa el clock del microprocesador.
+Copia las variables globales .data de la memoria flash a la RAM y coloca en cero las .bss utilizando LoopFillZerobss.
+Ejecuta bl __libc_init_array: Llama a la función de inicialización de la librería estándar de C. Que se encarga de inicializar las variables globales y estáticas (data y bss) y ejecutar los constructores de objetos globales en C antes de entrar al main().
+Ejecuta el main(), inicializa el arranque de la aplicación.
+
+Finalmente declara manejadores de interrupción que son de tipo .weak, es decir variables débiles, que pueden ser reemplazadas por variables fuertes definidas en la aplicación y permite a los periféricos comunicarse con el microprocesador. Si alguna no es definida correctamente el código apunta directo hacia la función  Default_Handler(Proveer manejadores por defecto para todas las interrupciones no definidas por el usuario) donde entra en loop. En resumen, este startup.s prepara el entorno de memoria y la tabla de interrupciones para que el programa en C pueda ejecutarse correctamente desde main().
+ 
+Otros tipos de datos y símbolos que encontramos:
+.equ: define constantes simbólicas en tiempo de ensamblado,no reserva memoria (ej: BootRAM = 0xF108F85F).
+ .word: emite un valor de 32 bits en la salida (una “palabra”). Se usa para colocar constantes y direcciones. En este startup, sirve para:
+Símbolos del linker: _sidata (origen de .data en Flash), _sdata (inicio de .data en RAM), _edata (fin de .data), _sbss (inicio de .bss), _ebss (fin de .bss).
+Punteros a funciones en la tabla de vectores (por ejemplo Reset_Handler, SysTick_Handler, etc.).

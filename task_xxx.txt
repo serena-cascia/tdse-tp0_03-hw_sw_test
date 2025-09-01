@@ -1,0 +1,25 @@
+Task A – Blocking Code
+- Tipo: bloqueante (ocupa CPU o detiene ejecución).
+- Modos:
+  - TEST_0: loop vacío hasta TASK_A_CNT_MAX (1000 vueltas) → retardo artificial ocupando CPU.
+  - TEST_1: HAL_Delay(20) → bloquea el sistema durante 20 ms.
+  - TEST_2: placeholder (sin implementación real).
+- Función: simula tareas que consumen tiempo fijo o detienen el flujo.
+- Dato: incrementa g_task_a_cnt en cada ejecución.
+
+Task B – Non-Blocking Code
+- Tipo: no bloqueante (ejecución rápida, retorna sin detener CPU).
+- Modos:
+  - TEST_0: contador hasta 50, luego reinicia → ejemplo de lógica simple sin bloqueos.
+  - TEST_1: usa HAL_GetTick() para ejecutar acción cada 500 ms sin bloquear.
+  - TEST_2: placeholder.
+- Función: ejemplo de tareas que dependen del tiempo pero sin detener al procesador.
+- Dato: incrementa g_task_b_cnt cada vez que corre.
+
+Task C – Update by Time Code
+- Tipo: basada en ticks de SysTick (actualización periódica precisa).
+- Mecanismo:
+  - g_task_c_tick_cnt se incrementa en HAL_SYSTICK_Callback.
+  - En task_c_update() consume los ticks pendientes y ejecuta su código.
+- Función: ahora solo incrementa g_task_c_cnt, pero está pensada para manejar temporizadores de software o lógica periódica.
+- Dato: protege g_task_c_tick_cnt con CPSID i / CPSIE i (evita interferencia de interrupciones).
